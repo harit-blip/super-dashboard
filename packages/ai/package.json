@@ -1,0 +1,19 @@
+{
+  "name": "@attribridge/ai",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "lint": "eslint src/"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "@attribridge/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@attribridge/typescript-config": "workspace:*",
+    "typescript": "^5.5.0"
+  }
+}
