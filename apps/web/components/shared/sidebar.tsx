@@ -23,6 +23,8 @@ import {
   FileText,
   Sun,
   Moon,
+  MessageSquare,
+  CalendarDays,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -55,6 +57,13 @@ const navSections: NavSection[] = [
     label: "CLIENTS",
     items: [
       { name: "CS Management", href: "/cs-management", icon: HeartHandshake },
+    ],
+  },
+  {
+    label: "COMMUNICATION",
+    items: [
+      { name: "Messaging", href: "/messaging", icon: MessageSquare },
+      { name: "Schedule", href: "/schedule", icon: CalendarDays },
     ],
   },
   {

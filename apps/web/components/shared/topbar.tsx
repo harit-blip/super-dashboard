@@ -16,6 +16,8 @@ const pageTitles: Record<string, string> = {
   "/cs-management": "CS Management",
   "/sequences": "Sequences",
   "/templates": "Templates",
+  "/messaging": "Messaging",
+  "/schedule": "Schedule",
   "/settings": "Settings",
 };
 
