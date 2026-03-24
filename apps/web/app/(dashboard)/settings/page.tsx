@@ -1,232 +1,230 @@
 "use client";
 
 import { useState } from "react";
-import { Save, Building2, Globe, Banknote, Key, AlertTriangle } from "lucide-react";
+import {
+  Search,
+  LayoutDashboard,
+  Building2,
+  Users,
+  ShieldCheck,
+  FileText,
+  GitBranch,
+  Tags,
+  ClipboardList,
+  SlidersHorizontal,
+  Plug,
+  User,
+  Bell,
+  Lock,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useTenantStore } from "@/stores/tenant-store";
-import { api } from "@/lib/trpc";
 
-interface TenantSettings {
-  name: string;
-  timezone: string;
-  currency: string;
-  domain: string;
-  pixelId: string;
-  apiKey: string;
-}
-
-const timezones = [
-  "UTC",
-  "America/New_York",
-  "America/Chicago",
-  "America/Denver",
-  "America/Los_Angeles",
-  "Europe/London",
-  "Europe/Paris",
-  "Europe/Berlin",
-  "Asia/Tokyo",
-  "Asia/Shanghai",
-  "Asia/Singapore",
-  "Australia/Sydney",
+const sidebarSections = [
+  {
+    label: null,
+    items: [
+      { key: "dashboard", label: "Dashboard Overview", icon: LayoutDashboard, active: true },
+    ],
+  },
+  {
+    label: "GENERAL",
+    items: [
+      { key: "organization", label: "Organization Settings", icon: Building2 },
+      { key: "team", label: "Team & Users", icon: Users },
+      { key: "permissions", label: "Permissions & Roles", icon: ShieldCheck },
+      { key: "audit", label: "Audit Log", icon: FileText },
+    ],
+  },
+  {
+    label: "SYSTEM SETTINGS",
+    items: [
+      { key: "pipeline", label: "Pipeline Stages", icon: GitBranch },
+      { key: "tags", label: "System Tags", icon: Tags },
+      { key: "onboarding", label: "Onboarding Templates", icon: ClipboardList },
+      { key: "fields", label: "Custom Fields", icon: SlidersHorizontal },
+      { key: "integrations", label: "Integrations", icon: Plug },
+    ],
+  },
+  {
+    label: "PERSONAL",
+    items: [
+      { key: "profile", label: "My Profile", icon: User },
+      { key: "notifications", label: "Notifications", icon: Bell },
+    ],
+  },
+  {
+    label: null,
+    items: [
+      { key: "security", label: "Security", icon: Lock },
+    ],
+  },
 ];
 
-const currencies = [
-  { code: "USD", label: "US Dollar" },
-  { code: "EUR", label: "Euro" },
-  { code: "GBP", label: "British Pound" },
-  { code: "CAD", label: "Canadian Dollar" },
-  { code: "AUD", label: "Australian Dollar" },
-  { code: "JPY", label: "Japanese Yen" },
+const settingCards = [
+  {
+    icon: Building2,
+    title: "Organization Settings",
+    description: "Manage company details, branding, logo and primary currency",
+  },
+  {
+    icon: Users,
+    title: "Team & Users",
+    description: "View team members and manage user access levels",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Permissions & Roles",
+    description: "Admin control for user permissions and approvals",
+  },
+  {
+    icon: FileText,
+    title: "Audit Log",
+    description: "View system logs and track changes across the platform",
+  },
+  {
+    icon: GitBranch,
+    title: "Pipeline Stages",
+    description: "Customize sales pipeline stages and automated checklists",
+  },
+  {
+    icon: Tags,
+    title: "System Tags",
+    description: "Manage global system tags for leads and opportunities",
+  },
+  {
+    icon: ClipboardList,
+    title: "Onboarding Templates",
+    description: "Configure onboarding templates and tasks for new clients",
+  },
+  {
+    icon: SlidersHorizontal,
+    title: "Custom Fields",
+    description: "Add custom data fields to leads and opportunities",
+  },
+  {
+    icon: Plug,
+    title: "Integrations",
+    description: "Connect external services like Google, Slack, and Hubspot",
+  },
+  {
+    icon: User,
+    title: "My Profile",
+    description: "Update your personal profile information and password",
+  },
+  {
+    icon: Bell,
+    title: "Notifications",
+    description: "Manage email alerts and system notifications",
+  },
 ];
 
 export default function SettingsPage() {
-  const { currentTenant } = useTenantStore();
-  const [isSaving, setIsSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeItem, setActiveItem] = useState("dashboard");
 
-  const [settings, setSettings] = useState<TenantSettings>({
-    name: currentTenant?.name ?? "My Organization",
-    timezone: currentTenant?.timezone ?? "America/New_York",
-    currency: currentTenant?.currency ?? "USD",
-    domain: "app.attribridge.com",
-    pixelId: "px_ab_8f3k2j1m9n4p",
-    apiKey: "sk_live_••••••••••••••••••••",
-  });
-
-  const handleSave = async () => {
-    setIsSaving(true);
-    try {
-      // In production, this would call tRPC mutation
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleChange = (field: keyof TenantSettings, value: string) => {
-    setSettings((prev) => ({ ...prev, [field]: value }));
-  };
+  const filteredCards = settingCards.filter(
+    (card) =>
+      card.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      card.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
-    <div className="max-w-2xl space-y-6 animate-fade-in">
-      {/* General Settings */}
-      <div className="bg-card rounded-xl border">
-        <div className="p-6 border-b border-border">
-          <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-brand-400" />
-            General Settings
-          </h2>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Configure your organization settings
-          </p>
-        </div>
-
-        <div className="p-6 space-y-5">
-          {/* Organization Name */}
-          <div>
-            <label
-              htmlFor="org-name"
-              className="block text-sm font-medium text-foreground mb-1.5"
-            >
-              Organization Name
-            </label>
-            <input
-              id="org-name"
-              type="text"
-              value={settings.name}
-              onChange={(e) => handleChange("name", e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-secondary text-foreground text-sm border border-border focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
-            />
-          </div>
-
-          {/* Timezone */}
-          <div>
-            <label
-              htmlFor="timezone"
-              className="block text-sm font-medium text-foreground mb-1.5"
-            >
-              <Globe className="w-3.5 h-3.5 inline mr-1.5" />
-              Timezone
-            </label>
-            <select
-              id="timezone"
-              value={settings.timezone}
-              onChange={(e) => handleChange("timezone", e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-secondary text-foreground text-sm border border-border focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
-            >
-              {timezones.map((tz) => (
-                <option key={tz} value={tz}>
-                  {tz.replace(/_/g, " ")}
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-muted-foreground mt-1">
-              All reporting data will be displayed in this timezone
-            </p>
-          </div>
-
-          {/* Currency */}
-          <div>
-            <label
-              htmlFor="currency"
-              className="block text-sm font-medium text-foreground mb-1.5"
-            >
-              <Banknote className="w-3.5 h-3.5 inline mr-1.5" />
-              Currency
-            </label>
-            <select
-              id="currency"
-              value={settings.currency}
-              onChange={(e) => handleChange("currency", e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-secondary text-foreground text-sm border border-border focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
-            >
-              {currencies.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.code} - {c.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+    <div className="animate-fade-in">
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-foreground">Settings Hub</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Central control panel for your organization and preferences
+        </p>
       </div>
 
-      {/* API Configuration */}
-      <div className="bg-card rounded-xl border">
-        <div className="p-6 border-b border-border">
-          <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
-            <Key className="w-4 h-4 text-brand-400" />
-            API Configuration
-          </h2>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Your pixel ID and API keys for integration
-          </p>
-        </div>
-
-        <div className="p-6 space-y-5">
-          {/* Pixel ID */}
-          <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">
-              Pixel ID
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={settings.pixelId}
-                readOnly
-                className="flex-1 px-3 py-2 rounded-lg bg-muted text-muted-foreground text-sm border border-border font-mono"
-              />
-              <button
-                onClick={() => navigator.clipboard.writeText(settings.pixelId)}
-                className="px-3 py-2 rounded-lg bg-secondary text-foreground text-sm hover:bg-secondary/80 transition-colors"
-              >
-                Copy
-              </button>
-            </div>
-          </div>
-
-          {/* API Key */}
-          <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">
-              API Key
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={settings.apiKey}
-                readOnly
-                className="flex-1 px-3 py-2 rounded-lg bg-muted text-muted-foreground text-sm border border-border font-mono"
-              />
-              <button className="px-3 py-2 rounded-lg bg-secondary text-foreground text-sm hover:bg-secondary/80 transition-colors">
-                Regenerate
-              </button>
-            </div>
-            <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-              <AlertTriangle className="w-3 h-3 text-amber-400" />
-              Keep your API key secret. Never expose it in client-side code.
-            </p>
-          </div>
-        </div>
+      {/* Search */}
+      <div className="relative mb-6">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <input
+          type="text"
+          placeholder="Find a setting..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+        />
       </div>
 
-      {/* Save Button */}
-      <div className="flex items-center justify-end gap-3">
-        {saved && (
-          <span className="text-sm text-emerald-400">Settings saved successfully</span>
-        )}
-        <button
-          onClick={handleSave}
-          disabled={isSaving}
-          className={cn(
-            "inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-            "bg-brand-600 text-white hover:bg-brand-700",
-            "disabled:opacity-50 disabled:cursor-not-allowed"
-          )}
-        >
-          <Save className="w-4 h-4" />
-          {isSaving ? "Saving..." : "Save Changes"}
-        </button>
+      <div className="flex gap-6">
+        {/* Sidebar Navigation */}
+        <aside className="w-64 shrink-0 hidden lg:block">
+          <nav className="space-y-1">
+            {sidebarSections.map((section, sIdx) => (
+              <div key={sIdx}>
+                {section.label && (
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-3 pt-4 pb-1.5">
+                    {section.label}
+                  </p>
+                )}
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeItem === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      onClick={() => setActiveItem(item.key)}
+                      className={cn(
+                        "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+                        isActive
+                          ? "bg-brand-600/10 text-brand-400"
+                          : "text-muted-foreground hover:text-foreground hover:bg-card"
+                      )}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+
+          {/* Security note */}
+          <div className="mt-6 px-3">
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
+              All setting changes are logged in the audit log and backed up automatically.
+            </p>
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <main className="flex-1 min-w-0">
+          <div className="bg-card rounded-xl border p-6">
+            <h2 className="text-lg font-semibold text-foreground">Settings Dashboard</h2>
+            <p className="text-sm text-muted-foreground mt-1 mb-6">
+              Manage your organization, team, and personal preferences from one central hub.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              {filteredCards.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <button
+                    key={card.title}
+                    className="flex items-start gap-4 p-4 rounded-xl border border-border bg-secondary/50 hover:bg-secondary transition-colors text-left group"
+                  >
+                    <div className="w-10 h-10 rounded-lg bg-brand-600/10 flex items-center justify-center shrink-0">
+                      <Icon className="w-5 h-5 text-brand-400" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-semibold text-foreground group-hover:text-brand-400 transition-colors">
+                        {card.title}
+                      </h3>
+                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                        {card.description}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </main>
       </div>
     </div>
   );
