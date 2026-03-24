@@ -6,12 +6,12 @@ import { useSession, signOut } from "next-auth/react";
 import { useState } from "react";
 import {
   LayoutDashboard,
-  GitBranch,
-  Image,
-  Route,
-  Brain,
-  DollarSign,
-  Plug,
+  Users,
+  Building2,
+  Handshake,
+  CheckSquare,
+  CalendarDays,
+  BarChart3,
   Settings,
   LogOut,
   ChevronLeft,
@@ -19,16 +19,15 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { TenantSwitcher } from "./tenant-switcher";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
-  { name: "Attribution", href: "/attribution", icon: GitBranch },
-  { name: "Creative", href: "/creative", icon: Image },
-  { name: "Journeys", href: "/journeys", icon: Route },
-  { name: "Insights", href: "/insights", icon: Brain },
-  { name: "Budget", href: "/budget", icon: DollarSign },
-  { name: "Integrations", href: "/integrations", icon: Plug },
+  { name: "Contacts", href: "/contacts", icon: Users },
+  { name: "Companies", href: "/companies", icon: Building2 },
+  { name: "Deals", href: "/deals", icon: Handshake },
+  { name: "Tasks", href: "/tasks", icon: CheckSquare },
+  { name: "Calendar", href: "/calendar", icon: CalendarDays },
+  { name: "Analytics", href: "/analytics", icon: BarChart3 },
   { name: "Settings", href: "/settings", icon: Settings },
 ];
 
@@ -58,13 +57,14 @@ export function Sidebar() {
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
           </div>
           {!collapsed && (
-            <span className="text-lg font-bold text-white">AttriBridge</span>
+            <span className="text-lg font-bold text-white">AnyCRM</span>
           )}
         </Link>
         <button
@@ -79,13 +79,6 @@ export function Sidebar() {
           />
         </button>
       </div>
-
-      {/* Tenant Switcher */}
-      {!collapsed && (
-        <div className="px-3 py-3 border-b border-sidebar-border">
-          <TenantSwitcher />
-        </div>
-      )}
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-thin">

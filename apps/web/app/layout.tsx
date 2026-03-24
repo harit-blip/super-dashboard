@@ -3,15 +3,15 @@ import { Providers } from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AttriBridge | Marketing Analytics",
+  title: "AnyCRM | CRM for Anyone",
   description:
-    "Multi-touch attribution and marketing analytics platform for modern marketing teams.",
+    "Modern CRM platform for managing contacts, deals, and sales pipelines.",
   keywords: [
-    "marketing analytics",
-    "attribution",
-    "multi-touch attribution",
-    "ROAS",
-    "marketing dashboard",
+    "CRM",
+    "contacts",
+    "deals",
+    "sales pipeline",
+    "customer relationship management",
   ],
 };
 
