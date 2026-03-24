@@ -23,10 +23,22 @@ export async function getDashboardOverview(
   ch: ClickHouseClient,
   params: DashboardOverviewParams
 ): Promise<DashboardKPIs> {
+  const allowedPlatforms = new Set(['meta', 'google_ads', 'tiktok']);
+  const safePlatforms =
+    params.platforms?.filter((p) => allowedPlatforms.has(p)) ?? [];
   const platformFilter =
-    params.platforms && params.platforms.length > 0
-      ? `AND platform IN (${params.platforms.map((p) => `'${p}'`).join(',')})`
+    safePlatforms.length > 0
+      ? `AND platform IN ({platforms:Array(String)})`
       : '';
+
+  const queryParams: Record<string, unknown> = {
+    tenantId: params.tenantId,
+    dateFrom: params.dateFrom,
+    dateTo: params.dateTo,
+  };
+  if (safePlatforms.length > 0) {
+    queryParams.platforms = safePlatforms;
+  }
 
   const result = await ch.query({
     query: `
@@ -46,11 +58,7 @@ export async function getDashboardOverview(
         AND date <= {dateTo:Date}
         ${platformFilter}
     `,
-    query_params: {
-      tenantId: params.tenantId,
-      dateFrom: params.dateFrom,
-      dateTo: params.dateTo,
-    },
+    query_params: queryParams,
     format: 'JSONEachRow',
   });
 
@@ -101,6 +109,23 @@ export async function getMetricsTimeseries(
     monthly: 'toStartOfMonth(date)',
   }[params.granularity];
 
+  const allowedPlatforms = new Set(['meta', 'google_ads', 'tiktok']);
+  const safePlatforms =
+    params.platforms?.filter((p) => allowedPlatforms.has(p)) ?? [];
+  const platformFilter =
+    safePlatforms.length > 0
+      ? `AND platform IN ({platforms:Array(String)})`
+      : '';
+
+  const queryParams: Record<string, unknown> = {
+    tenantId: params.tenantId,
+    dateFrom: params.dateFrom,
+    dateTo: params.dateTo,
+  };
+  if (safePlatforms.length > 0) {
+    queryParams.platforms = safePlatforms;
+  }
+
   const result = await ch.query({
     query: `
       SELECT
@@ -110,14 +135,11 @@ export async function getMetricsTimeseries(
       WHERE tenant_id = {tenantId:UUID}
         AND date >= {dateFrom:Date}
         AND date <= {dateTo:Date}
-      GROUP BY date
-      ORDER BY date
+        ${platformFilter}
+      GROUP BY toString(${dateGroup})
+      ORDER BY toString(${dateGroup})
     `,
-    query_params: {
-      tenantId: params.tenantId,
-      dateFrom: params.dateFrom,
-      dateTo: params.dateTo,
-    },
+    query_params: queryParams,
     format: 'JSONEachRow',
   });
 
