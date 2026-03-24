@@ -103,50 +103,71 @@ export const dashboardRouter = router({
       })
     )
     .query(async ({ ctx, input }) => {
-      // TODO: Build a dedicated ClickHouse query for top campaigns with pagination.
-      // For now, we query ad_metrics_daily grouped by campaign_id and join with
-      // campaign metadata from Postgres.
-      const sortCol =
-        {
-          spend: 'spend',
-          revenue: 'revenue',
-          conversions: 'conversions',
-          roas: 'roas',
-          cpa: 'cpa',
-          ctr: 'ctr',
-        }[input.sortBy] ?? 'spend';
+      const sortColMap: Record<string, string> = {
+        spend: 'spend',
+        revenue: 'revenue',
+        conversions: 'conversions',
+        roas: 'roas',
+        cpa: 'cpa',
+        ctr: 'ctr',
+      };
+      const sortCol = sortColMap[input.sortBy] ?? 'spend';
 
-      const result = await ctx.clickhouse.query({
-        query: `
-          SELECT
-            campaign_id,
-            platform,
-            sum(spend) AS spend,
-            sum(platform_conversion_value) AS revenue,
-            sum(platform_conversions) AS conversions,
-            if(sum(spend) > 0, sum(platform_conversion_value) / sum(spend), 0) AS roas,
-            if(sum(platform_conversions) > 0, sum(spend) / sum(platform_conversions), 0) AS cpa,
-            if(sum(impressions) > 0, sum(clicks) / sum(impressions) * 100, 0) AS ctr,
-            sum(impressions) AS impressions,
-            sum(clicks) AS clicks
-          FROM ad_metrics_daily
-          WHERE tenant_id = {tenantId:UUID}
-            AND date >= {dateFrom:Date}
-            AND date <= {dateTo:Date}
-          GROUP BY campaign_id, platform
-          ORDER BY ${sortCol} DESC
-          LIMIT {limit:UInt32}
-          OFFSET {offset:UInt32}
-        `,
-        query_params: {
-          tenantId: ctx.tenantId,
-          dateFrom: formatDate(input.dateRange.from),
-          dateTo: formatDate(input.dateRange.to),
-          limit: input.limit,
-          offset: input.offset,
-        },
-        format: 'JSONEachRow',
-      });
+      const dateFrom = formatDate(input.dateRange.from);
+      const dateTo = formatDate(input.dateRange.to);
+
+      const [result, countResult] = await Promise.all([
+        ctx.clickhouse.query({
+          query: `
+            SELECT
+              campaign_id,
+              platform,
+              sum(spend) AS spend,
+              sum(platform_conversion_value) AS revenue,
+              sum(platform_conversions) AS conversions,
+              if(sum(spend) > 0, sum(platform_conversion_value) / sum(spend), 0) AS roas,
+              if(sum(platform_conversions) > 0, sum(spend) / sum(platform_conversions), 0) AS cpa,
+              if(sum(impressions) > 0, sum(clicks) / sum(impressions) * 100, 0) AS ctr,
+              sum(impressions) AS impressions,
+              sum(clicks) AS clicks
+            FROM ad_metrics_daily
+            WHERE tenant_id = {tenantId:UUID}
+              AND date >= {dateFrom:Date}
+              AND date <= {dateTo:Date}
+            GROUP BY campaign_id, platform
+            ORDER BY ${sortCol} DESC
+            LIMIT {limit:UInt32}
+            OFFSET {offset:UInt32}
+          `,
+          query_params: {
+            tenantId: ctx.tenantId,
+            dateFrom,
+            dateTo,
+            limit: input.limit,
+            offset: input.offset,
+          },
+          format: 'JSONEachRow',
+        }),
+        ctx.clickhouse.query({
+          query: `
+            SELECT count() AS total
+            FROM (
+              SELECT campaign_id, platform
+              FROM ad_metrics_daily
+              WHERE tenant_id = {tenantId:UUID}
+                AND date >= {dateFrom:Date}
+                AND date <= {dateTo:Date}
+              GROUP BY campaign_id, platform
+            )
+          `,
+          query_params: {
+            tenantId: ctx.tenantId,
+            dateFrom,
+            dateTo,
+          },
+          format: 'JSONEachRow',
+        }),
+      ]);
 
       const rows = await result.json<
         Array<{
@@ -163,8 +184,11 @@ export const dashboardRouter = router({
         }>
       >();
 
+      const countRows = await countResult.json<Array<{ total: number }>>();
+      const total = countRows[0]?.total ?? 0;
+
       // Enrich with campaign names from Postgres
-      if (rows.length === 0) return { campaigns: [], total: 0 };
+      if (rows.length === 0) return { campaigns: [], total };
 
       const { campaigns } = await import('@attribridge/db');
       const { inArray, eq, and } = await import('drizzle-orm');
@@ -193,7 +217,6 @@ export const dashboardRouter = router({
         status: campaignMap.get(row.campaign_id)?.status ?? null,
       }));
 
-      // TODO: Add a total count query for proper pagination
-      return { campaigns: enriched, total: enriched.length };
+      return { campaigns: enriched, total };
     }),
 });

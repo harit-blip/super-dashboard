@@ -6,30 +6,77 @@ import { useSession, signOut } from "next-auth/react";
 import { useState } from "react";
 import {
   LayoutDashboard,
-  GitBranch,
-  Image,
-  Route,
-  Brain,
-  DollarSign,
-  Plug,
-  Settings,
+  Users,
+  Building2,
+  Handshake,
+  Zap,
+  CheckSquare,
+  BarChart3,
+  Cog,
   LogOut,
   ChevronLeft,
   Menu,
   X,
+  Sparkles,
+  HeartHandshake,
+  Mail,
+  FileText,
+  Sun,
+  Moon,
+  MessageSquare,
+  CalendarDays,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { TenantSwitcher } from "./tenant-switcher";
 
-const navigation = [
-  { name: "Dashboard", href: "/", icon: LayoutDashboard },
-  { name: "Attribution", href: "/attribution", icon: GitBranch },
-  { name: "Creative", href: "/creative", icon: Image },
-  { name: "Journeys", href: "/journeys", icon: Route },
-  { name: "Insights", href: "/insights", icon: Brain },
-  { name: "Budget", href: "/budget", icon: DollarSign },
-  { name: "Integrations", href: "/integrations", icon: Plug },
-  { name: "Settings", href: "/settings", icon: Settings },
+interface NavItem {
+  name: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+}
+
+interface NavSection {
+  label: string;
+  items: NavItem[];
+}
+
+const navSections: NavSection[] = [
+  {
+    label: "SALES",
+    items: [
+      { name: "Dashboard", href: "/", icon: LayoutDashboard },
+      { name: "Leads", href: "/leads", icon: Users },
+      { name: "Opportunities", href: "/opportunities", icon: Handshake },
+      { name: "Act Now", href: "/act-now", icon: Zap },
+      { name: "Tasks", href: "/tasks", icon: CheckSquare },
+      { name: "Reports", href: "/reports", icon: BarChart3 },
+      { name: "Automations", href: "/automations", icon: Cog },
+      { name: "Galaxy", href: "/galaxy", icon: Sparkles },
+    ],
+  },
+  {
+    label: "CLIENTS",
+    items: [
+      { name: "CS Management", href: "/cs-management", icon: HeartHandshake },
+    ],
+  },
+  {
+    label: "COMMUNICATION",
+    items: [
+      { name: "Messaging", href: "/messaging", icon: MessageSquare },
+      { name: "Schedule", href: "/schedule", icon: CalendarDays },
+    ],
+  },
+  {
+    label: "MARKETING",
+    items: [
+      { name: "Sequences", href: "/sequences", icon: Mail },
+      { name: "Templates", href: "/templates", icon: FileText },
+    ],
+  },
+];
+
+const bottomNav: NavItem[] = [
+  { name: "System Settings", href: "/settings", icon: Cog },
 ];
 
 export function Sidebar() {
@@ -58,13 +105,17 @@ export function Sidebar() {
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <path d="M12 2L2 7l10 5 10-5-10-5z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
           </div>
           {!collapsed && (
-            <span className="text-lg font-bold text-white">AttriBridge</span>
+            <div>
+              <span className="text-lg font-bold text-white">AnyCRM</span>
+              <p className="text-xs text-slate-400">Anyone&apos;s CRM</p>
+            </div>
           )}
         </Link>
         <button
@@ -80,16 +131,44 @@ export function Sidebar() {
         </button>
       </div>
 
-      {/* Tenant Switcher */}
-      {!collapsed && (
-        <div className="px-3 py-3 border-b border-sidebar-border">
-          <TenantSwitcher />
-        </div>
-      )}
-
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-thin">
-        {navigation.map((item) => {
+      <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto scrollbar-thin">
+        {navSections.map((section) => (
+          <div key={section.label}>
+            {!collapsed && (
+              <p className="px-3 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                {section.label}
+              </p>
+            )}
+            <div className="space-y-1">
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "sidebar-link",
+                      active ? "sidebar-link-active" : "sidebar-link-inactive",
+                      collapsed && "justify-center px-2"
+                    )}
+                    title={collapsed ? item.name : undefined}
+                  >
+                    <Icon className="w-5 h-5 flex-shrink-0" />
+                    {!collapsed && <span>{item.name}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      {/* Bottom Navigation */}
+      <div className="px-3 py-3 border-t border-sidebar-border space-y-1">
+        {bottomNav.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.href);
           return (
@@ -109,7 +188,7 @@ export function Sidebar() {
             </Link>
           );
         })}
-      </nav>
+      </div>
 
       {/* User Menu */}
       {session?.user && (
